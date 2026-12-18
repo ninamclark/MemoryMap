@@ -14,8 +14,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "memorymap.helloWorld",
-        "title": "Hello World"
+        "command": "memorymap.show",
+        "title": "MemoryMap: Show Panel"
       }
     ]
   },
