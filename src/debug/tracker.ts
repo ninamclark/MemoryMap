@@ -1,22 +1,30 @@
 import * as vscode from "vscode";
+import { buildGraph } from "../graph/buildGraph";
+import { getPanel } from "../panel/panel";
 
 //Where MemoryMap writes its logs (Output tab → "MemoryMap" in the dropdown)
 const output = vscode.window.createOutputChannel("MemoryMap");
 
-async function dumpLocals(session: vscode.DebugSession, threadId: number){
+async function updateGraph(session: vscode.DebugSession, threadId: number){
     const trace = await session.customRequest("stackTrace", { threadId, startFrame: 0, levels: 1 });
     const frameId = trace.stackFrames[0].id;    
     const scopes = await session.customRequest("scopes", { frameId });
     const locals = scopes.scopes.find((s: any) => s.presentationHint === "locals" || s.name.startsWith("Local"));
     const variablesReference = locals.variablesReference;
     const variables = await session.customRequest("variables", { variablesReference });
-    output.appendLine(JSON.stringify(variables.variables, null, 2));
+    
+    // Ask the debugger for a variable's children
+    const fetch = async (ref: number) => {
+        const resp = await session.customRequest("variables", { variablesReference: ref });
+        return resp.variables;
+    };
 
-    // Peek one level down: ask for head's children
-    const head = variables.variables[0];
-    const children = await session.customRequest("variables", { variablesReference: head.variablesReference });
-    output.appendLine("children of " + head.name + ":");
-    output.appendLine(JSON.stringify(children.variables, null, 2));
+    // Turn the locals into a graph
+    const graph = await buildGraph(variables.variables, fetch);
+    output.appendLine(JSON.stringify(graph, null, 2));
+
+    // Send it to the panel, if it's open
+    getPanel()?.webview.postMessage({ type: "graph", graph });
 }
 
 // VS Code calls the factory once for each debug session to get a tracker
@@ -28,7 +36,7 @@ const factory = {
         onDidSendMessage(message: any) {
             if(message.type === "event" && message.event === "stopped"){
                 const threadId = message.body.threadId;
-                dumpLocals(session, threadId).catch(err => output.appendLine(String(err)));
+                updateGraph(session, threadId).catch(err => output.appendLine(String(err)));
                 output.appendLine(JSON.stringify(message, null, 2));
             }
         }
