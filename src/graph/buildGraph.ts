@@ -28,7 +28,7 @@ async function expandNode(id: string, ref: number, type: string, fetch: Fetch, g
     for(const kid of kids){
         // If the field is a pointer, add an edge
         if(isPointer(kid)){
-            let kidAddr = pointerTarget(kid.value);
+            let kidAddr = pointerTarget(kid);
             let addy: string | null = null;
             if(kidAddr){
                 addy = normalizeAddress(kidAddr);
@@ -61,7 +61,7 @@ export async function buildGraph(locals: Variable[], fetch: Fetch, maxNodes = 20
         let name = v.name;
         if(isPointer(v)){
             // Get the address it points to or null
-            let address = pointerTarget(v.value)
+            let address = pointerTarget(v)
             let to: string | null = null;
             // If there is an address, normalize it
             if(address){

@@ -3,8 +3,10 @@ export type Variable = {
     name: string,
     value: string,
     type: string,
-    variablesReference: number
+    variablesReference: number,
+    memoryReference?: string;
 };
+
 
 // Asks for a variable's children by its variablesReference.
 export type Fetch = (a: number) => Promise<Variable[]>;

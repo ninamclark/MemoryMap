@@ -13,20 +13,16 @@ export function isPointer(v: Variable): boolean {
 }
 
 // Address a pointer value points to, or null for nullptr/0x0.
-export function pointerTarget(value: string): string | null {
-    // Searches for the address, "0x..." and stops at the space
-    const match = value.match(/0x[0-9a-fA-F]+/);
-    // If there was no address found, (e.g. nullptr), return null
-    if (match === null) {
+export function pointerTarget(v: Variable): string | null {
+    // No children means nothing to follow (e.g. nullptr)
+    if (v.variablesReference === 0) {
         return null;
     }
-    // Extracts address
-    const addr = match[0];
-    // If all zeros (in the case of a null pointer), return null
-    if (/^0x0+$/.test(addr)) {
+    // If memoryreference exists, use it, if not use the 0x data
+    const addr = v.memoryReference ?? v.value.match(/0x[0-9a-fA-F]+/)?.[0];
+    if (!addr || /^0x0+$/.test(addr)) {
         return null;
     }
-    // Otherwise return the address
     return addr;
 }
 
