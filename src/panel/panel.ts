@@ -1,5 +1,16 @@
 import * as vscode from "vscode";
 
+import type { Graph } from "../graph/types";
+
+// The last graph we drew, so a new panel can show it
+let latestGraph: Graph | undefined;
+
+// Saves the graph and sends it to the panel if it's open
+export function sendGraph(graph: Graph) {
+    latestGraph = graph;
+    currentPanel?.webview.postMessage({ type: "graph", graph });
+}
+
 // The one open panel, or undefined if it's closed
 let currentPanel: vscode.WebviewPanel | undefined;
 
@@ -14,6 +25,12 @@ export function showPanel() {
         vscode.ViewColumn.Beside,
         { enableScripts: true }
         );
+    // When the page is ready, send it the latest graph
+    currentPanel.webview.onDidReceiveMessage((msg) => {
+        if (msg.type === "ready" && latestGraph) {
+            sendGraph(latestGraph);
+        }
+    });
     currentPanel.webview.html = getHtml();
     // Forget the panel when the user closes it
     currentPanel.onDidDispose(() => { currentPanel = undefined; });
@@ -132,6 +149,8 @@ export function getPanel(): vscode.WebviewPanel | undefined {
             previous = current;
         }
         });
+        // Tell the extension we're listening
+        acquireVsCodeApi().postMessage({ type: "ready" });
         </script>
         </body></html>`;
         

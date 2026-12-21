@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { buildGraph } from "../graph/buildGraph";
-import { getPanel } from "../panel/panel";
+import { getPanel, sendGraph } from "../panel/panel";
 
 //Where MemoryMap writes its logs (Output tab → "MemoryMap" in the dropdown)
 const output = vscode.window.createOutputChannel("MemoryMap");
@@ -24,7 +24,7 @@ async function updateGraph(session: vscode.DebugSession, threadId: number){
     output.appendLine(JSON.stringify(graph, null, 2));
 
     // Send it to the panel, if it's open
-    getPanel()?.webview.postMessage({ type: "graph", graph });
+    sendGraph(graph);
 }
 
 // VS Code calls the factory once for each debug session to get a tracker
