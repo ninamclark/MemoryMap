@@ -42,6 +42,12 @@
                     line.style.fontWeight = "bold";
                     canvas.appendChild(line);
                 }
+                const row = document.createElement("div");
+                row.style.display = "flex";
+                row.style.alignItems = "flex-start";
+                row.style.gap = "60px";
+                canvas.appendChild(row);
+                const boxes = new Map();
                 for (const node of event.data.graph.nodes) {
                     const box = document.createElement("div");
                     box.textContent = node.type + " " + Object.entries(node.fields).map(([k, v]) => k + "=" + v).join(", ");
@@ -49,7 +55,8 @@
                     if (node.status === "invalid"){
                         box.style.borderColor = "red";
                     }
-                    canvas.appendChild(box);
+                    row.appendChild(box);
+                    boxes.set(node.id, box);
                 }
             }
             });
