@@ -44,19 +44,25 @@
                 }
                 const row = document.createElement("div");
                 row.style.display = "flex";
-                row.style.alignItems = "flex-start";
-                row.style.gap = "60px";
                 canvas.appendChild(row);
                 const boxes = new Map();
+                row.style.alignItems = "center";
+                row.style.gap = "12px";
                 for (const node of event.data.graph.nodes) {
                     const box = document.createElement("div");
                     box.textContent = node.type + " " + Object.entries(node.fields).map(([k, v]) => k + "=" + v).join(", ");
-                    box.style.border = "1px solid gray"; box.style.padding = "6px"; box.style.margin = "6px";
+                    box.style.border = "1px solid gray"; box.style.padding = "6px"; box.style.margin = "6px"; box.style.whiteSpace = "nowrap";
                     if (node.status === "invalid"){
                         box.style.borderColor = "red";
                     }
                     row.appendChild(box);
                     boxes.set(node.id, box);
+                    const edge = event.data.graph.edges.find(e => e.from === node.id);
+                    if(edge){
+                        const arrow = document.createElement("div");
+                        arrow.textContent = edge.to ? "→" : "→ null";
+                        row.appendChild(arrow);
+                    }
                 }
             }
             });
