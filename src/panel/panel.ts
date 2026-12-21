@@ -36,6 +36,12 @@
                 out.textContent = JSON.stringify(event.data.graph, null, 2);
                 const canvas = document.getElementById("canvas");
                 canvas.innerHTML = "";
+                for (const root of event.data.graph.roots) {
+                    const line = document.createElement("div");
+                    line.textContent = root.name + " → " + (root.to ?? "nullptr");
+                    line.style.fontWeight = "bold";
+                    canvas.appendChild(line);
+                }
                 for (const node of event.data.graph.nodes) {
                     const box = document.createElement("div");
                     box.textContent = node.type + " " + Object.entries(node.fields).map(([k, v]) => k + "=" + v).join(", ");
