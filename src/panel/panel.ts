@@ -24,7 +24,10 @@
     function getHtml(): string {
     return `<!DOCTYPE html>
         <html><body>
+        <details>
+        <summary>Raw JSON</summary>
         <pre id="graph">waiting...</pre>
+        </details>
         <div id="canvas"></div>
         <script>
             const out = document.getElementById("graph");
