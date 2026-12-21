@@ -31,12 +31,14 @@
         <div id="canvas"></div>
         <script>
             const out = document.getElementById("graph");
+            let previous = new Map();
             window.addEventListener("message", (event) => {
             if (event.data.type === "graph") {
                 out.textContent = JSON.stringify(event.data.graph, null, 2);
                 const canvas = document.getElementById("canvas");
                 canvas.innerHTML = "";
                 for (const root of event.data.graph.roots) {
+                    if (root.to) continue;
                     const line = document.createElement("div");
                     line.textContent = root.name + " → " + (root.to ?? "nullptr");
                     line.style.fontWeight = "bold";
@@ -46,12 +48,25 @@
                 row.style.display = "flex";
                 canvas.appendChild(row);
                 const boxes = new Map();
+                const current = new Map();
                 row.style.alignItems = "center";
                 row.style.gap = "12px";
                 for (const node of event.data.graph.nodes) {
                     const box = document.createElement("div");
                     box.textContent = node.type + " " + Object.entries(node.fields).map(([k, v]) => k + "=" + v).join(", ");
-                    box.style.border = "1px solid gray"; box.style.padding = "6px"; box.style.margin = "6px"; box.style.whiteSpace = "nowrap";
+                    for (const root of event.data.graph.roots) {
+                        if (root.to === node.id) {
+                            const tag = document.createElement("div");
+                            tag.textContent = root.name;
+                            tag.style.fontWeight = "bold";
+                            tag.style.color = "mediumaquamarine";
+                            box.prepend(tag);
+                        }
+                    }
+                    box.style.border = "1px solid gray"; 
+                    box.style.padding = "6px"; 
+                    box.style.margin = "6px"; 
+                    box.style.whiteSpace = "nowrap";
                     if (node.status === "invalid"){
                         box.style.borderColor = "red";
                     }
@@ -63,7 +78,13 @@
                         arrow.textContent = edge.to ? "→" : "→ null";
                         row.appendChild(arrow);
                     }
+                    const snapshot = JSON.stringify(node.fields) + (edge ? edge.to : "");
+                    if (previous.size > 0 && previous.get(node.id) !== snapshot) {
+                        box.style.borderColor = "orange";
+                    }
+                    current.set(node.id, snapshot);
                 }
+                previous = current;
             }
             });
         </script>
