@@ -147,7 +147,7 @@ function getHtml(): string {
                     const edge = edges.find(e => e.from === node.id);
                     if (edge) {
                         const arrow = document.createElement("div");
-                        arrow.textContent = edge.to ? "→" : "→ null";
+                        arrow.textContent = edge.field + " " + (edge.to ? "→" : "→ null");
                         row.appendChild(arrow);
                     }
 
