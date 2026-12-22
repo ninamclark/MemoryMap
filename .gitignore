@@ -2,3 +2,5 @@ node_modules/
 dist/
 samples/linked_list
 samples/*.dSYM/
+
+samples/list_ops
