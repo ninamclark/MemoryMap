@@ -159,6 +159,14 @@ function getHtml(): string {
                     }
                     current.set(node.id, snapshot);
                 }
+                
+                // Say so if there were too many nodes to show
+                if (event.data.graph.truncated) {
+                    const notice = document.createElement("div");
+                    notice.textContent = "Too many nodes to show them all";
+                    notice.style.opacity = "0.6";
+                    canvas.appendChild(notice);
+                }
 
                 // Save for comparing at the next pause
                 previous = current;
