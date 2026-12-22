@@ -104,8 +104,19 @@ function getHtml(): string {
                 for (const node of ordered) {
                     // Box with the type and fields
                     const box = document.createElement("div");
-                    box.textContent = node.type + " " + Object.entries(node.fields).map(([k, v]) => k + "=" + v).join(", ");
+                    // Small type label
+                    const label = document.createElement("div");
+                    label.textContent = node.type;
+                    label.style.opacity = "0.6";
+                    label.style.fontSize = "11px";
+                    box.appendChild(label);
 
+                    // One line per field
+                    for (const [name, value] of Object.entries(node.fields)) {
+                        const field = document.createElement("div");
+                        field.textContent = name + " = " + value;
+                        box.appendChild(field);
+                    }
                     // Tag it with variables that point here
                     for (const root of event.data.graph.roots) {
                         if (root.to === node.id) {
