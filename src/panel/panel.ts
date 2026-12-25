@@ -147,8 +147,17 @@ function getHtml(): string {
                     const edgeList = edges.filter(e => e.from === node.id);
                     if(edgeList.length > 0){
                         for(const edge of edgeList){
+                            // Pick the arrow: null, backward or forward
+                            let symbol;
+                            if (!edge.to) {
+                                symbol = "→ null";
+                            } else if (boxes.has(edge.to)) {
+                                symbol = "←";
+                            } else {
+                                symbol = "→";
+                            }
                             const arrow = document.createElement("div");
-                            arrow.textContent = edge.field + " " + (edge.to ? "→" : "→ null");
+                            arrow.textContent = edge.field + " " + symbol;
                             row.appendChild(arrow);
                         }
                     }
