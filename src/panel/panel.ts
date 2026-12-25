@@ -54,6 +54,7 @@ function getHtml(): string {
         const out = document.getElementById("graph");
         // Node snapshots from the last pause
         let previous = new Map();
+        let previousNodes = [];
 
         // Runs each time the debugger pauses
         window.addEventListener("message", (event) => {
@@ -206,9 +207,17 @@ function getHtml(): string {
                     notice.style.opacity = "0.6";
                     canvas.appendChild(notice);
                 }
+                // Nodes from the last pause that we can't reach anymore
+                const gone = previousNodes.filter(n => !current.has(n.id));
+                for (const n of gone) {
+                    const line = document.createElement("div");
+                    line.textContent = "No longer reachable: " + n.type + " " + JSON.stringify(n.fields);
+                    canvas.appendChild(line);
+                }
 
                 // Save for comparing at the next pause
                 previous = current;
+                previousNodes = nodes;
             }
         });
 
