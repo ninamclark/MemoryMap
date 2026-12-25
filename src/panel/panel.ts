@@ -99,7 +99,12 @@ function getHtml(): string {
                         n = next && nodes.find(m => m.id === next.to);
                     }
                 }
-
+                // True if an edge connects two boxes that sit side by side
+                function isNeighbor(edge) {
+                    const from = ordered.findIndex(n => n.id === edge.from);
+                    const to = ordered.findIndex(n => n.id === edge.to);
+                    return Math.abs(from - to) === 1;
+                }
                 let leftGap = document.createElement("div");
                 row.append(leftGap);
 
@@ -125,6 +130,16 @@ function getHtml(): string {
                         if (root.to === node.id) {
                             const tag = document.createElement("div");
                             tag.textContent = root.name;
+                            tag.style.fontWeight = "bold";
+                            tag.style.color = "var(--vscode-charts-green)";
+                            box.prepend(tag);
+                        }
+                    }
+
+                    for (const edge of edges) {
+                        if (edge.to === node.id && !isNeighbor(edge)) {
+                            const tag = document.createElement("div");
+                            tag.textContent = edge.field;
                             tag.style.fontWeight = "bold";
                             tag.style.color = "var(--vscode-charts-green)";
                             box.prepend(tag);
@@ -162,7 +177,9 @@ function getHtml(): string {
                                 prev.textContent = edge.field + " = " + "null";
                                 box.appendChild(prev);
                                 continue;
-                            } else if (boxes.has(edge.to)) {
+                            } else if (!isNeighbor(edge)){
+                                continue;
+                            }else if (boxes.has(edge.to)) {
                                 arrow.textContent = "← " + edge.field;
                                 leftGap.appendChild(arrow);
                             } else {
