@@ -150,7 +150,10 @@ function getHtml(): string {
                             // Pick the arrow: null, backward or forward
                             let symbol;
                             if (!edge.to) {
-                                symbol = "→ null";
+                                const prev = document.createElement("div");
+                                prev.textContent = edge.field + " = " + "null";
+                                box.appendChild(prev);
+                                continue;
                             } else if (boxes.has(edge.to)) {
                                 symbol = "←";
                             } else {
