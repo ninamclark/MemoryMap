@@ -144,15 +144,17 @@ function getHtml(): string {
                     boxes.set(node.id, box);
 
                     // Arrow to the next node, or to null
-                    const edge = edges.find(e => e.from === node.id);
-                    if (edge) {
-                        const arrow = document.createElement("div");
-                        arrow.textContent = edge.field + " " + (edge.to ? "→" : "→ null");
-                        row.appendChild(arrow);
+                    const edgeList = edges.filter(e => e.from === node.id);
+                    if(edgeList.length > 0){
+                        for(const edge of edgeList){
+                            const arrow = document.createElement("div");
+                            arrow.textContent = edge.field + " " + (edge.to ? "→" : "→ null");
+                            row.appendChild(arrow);
+                        }
                     }
 
                     // Orange = new or changed since the last pause
-                    const snapshot = JSON.stringify(node.fields) + (edge ? edge.to : "");
+                    const snapshot = JSON.stringify(node.fields) + edgeList.map(edge => edge.to);
                     if (previous.size > 0 && previous.get(node.id) !== snapshot) {
                         box.style.borderColor = "var(--vscode-charts-orange)";
                         box.style.background = "color-mix(in srgb, var(--vscode-charts-orange) 20%, transparent)";
