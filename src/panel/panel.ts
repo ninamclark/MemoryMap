@@ -100,6 +100,9 @@ function getHtml(): string {
                     }
                 }
 
+                let leftGap = document.createElement("div");
+                row.append(leftGap);
+
                 // Draw each node
                 for (const node of ordered) {
                     // Box with the type and fields
@@ -143,25 +146,29 @@ function getHtml(): string {
                     row.appendChild(box);
                     boxes.set(node.id, box);
 
+                    let rightGap = document.createElement("div");
+                    row.append(rightGap);
+
+
                     // Arrow to the next node, or to null
                     const edgeList = edges.filter(e => e.from === node.id);
                     if(edgeList.length > 0){
                         for(const edge of edgeList){
                             // Pick the arrow: null, backward or forward
-                            let symbol;
+                            const arrow = document.createElement("div");
+                            arrow.style.whiteSpace = "nowrap";
                             if (!edge.to) {
                                 const prev = document.createElement("div");
                                 prev.textContent = edge.field + " = " + "null";
                                 box.appendChild(prev);
                                 continue;
                             } else if (boxes.has(edge.to)) {
-                                symbol = "←";
+                                arrow.textContent = "← " + edge.field;
+                                leftGap.appendChild(arrow);
                             } else {
-                                symbol = "→";
+                                arrow.textContent = edge.field + " →";
+                                rightGap.appendChild(arrow);
                             }
-                            const arrow = document.createElement("div");
-                            arrow.textContent = edge.field + " " + symbol;
-                            row.appendChild(arrow);
                         }
                     }
 
@@ -172,6 +179,7 @@ function getHtml(): string {
                         box.style.background = "color-mix(in srgb, var(--vscode-charts-orange) 20%, transparent)";
                     }
                     current.set(node.id, snapshot);
+                    leftGap = rightGap;
                 }
                 
                 // Say so if there were too many nodes to show
