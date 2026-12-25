@@ -4,3 +4,5 @@ samples/linked_list
 samples/*.dSYM/
 
 samples/list_ops
+
+samples/doubly_linked

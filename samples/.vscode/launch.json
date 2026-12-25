@@ -8,7 +8,7 @@
             "name": "Launch",
             "type": "lldb",
             "request": "launch",
-            "program": "${workspaceFolder}/list_ops",
+            "program": "${workspaceFolder}/doubly_linked",
             "args": [],
             "cwd": "${workspaceRoot}"
         }
