@@ -9,3 +9,5 @@ samples/doubly_linked
 
 samples/leak
 samples/circular
+
+samples/tree
