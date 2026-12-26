@@ -38,5 +38,6 @@ export type Graph = {
     edges: GraphEdge[],
     roots: Root[],
     values: {name: string, value: string}[],
-    truncated: boolean
+    truncated: boolean,
+    functionName?: string   // function we're paused in
 }

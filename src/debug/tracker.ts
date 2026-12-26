@@ -21,6 +21,7 @@ async function updateGraph(session: vscode.DebugSession, threadId: number){
 
     // Turn the locals into a graph
     const graph = await buildGraph(variables.variables, fetch);
+    graph.functionName = trace.stackFrames[0].name;
     output.appendLine(JSON.stringify(graph, null, 2));
 
     // Send it to the panel, if it's open
