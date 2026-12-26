@@ -6,3 +6,6 @@ samples/*.dSYM/
 samples/list_ops
 
 samples/doubly_linked
+
+samples/leak
+samples/circular
