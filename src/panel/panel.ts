@@ -118,6 +118,38 @@ function getHtml(): string {
                     const to = ordered.findIndex(n => n.id === edge.to);
                     return Math.abs(from - to) === 1;
                 }
+                // True if following one field from this edge leads back to its start
+                function isLoop(edge) {
+                    let id = edge.to;
+                    for (let i = 0; i < nodes.length; i++) {
+                        if (id === edge.from){
+                            return true;
+                        }      
+                        const next = edges.find(e => e.from === id && e.field === edge.field);
+                        if (!next){
+                            return false;
+                        }
+                        id = next.to;
+                    }
+                    return false;
+                }
+                let depth = new Map();
+                let queue = [];
+                for(const front of fronts){
+                    depth.set(front.id, 0)
+                    queue.push(front.id);
+                }
+                for(const item of queue){
+                    for(const edge of edges){
+                        if(edge.from != item || !edge.to || depth.has(edge.to)){
+                            continue;
+                        } else{
+                            let parentRow = depth.get(item);
+                            depth.set(edge.to, parentRow + 1);
+                            queue.push(edge.to);
+                        }
+                    }
+                }
                 let leftGap = document.createElement("div");
                 row.append(leftGap);
 
@@ -150,7 +182,7 @@ function getHtml(): string {
                     }
 
                     for (const edge of edges) {
-                        if (edge.to === node.id && !isNeighbor(edge)) {
+                        if (edge.to === node.id && !isNeighbor(edge) && !isLoop(edge)) {
                             const tag = document.createElement("div");
                             tag.textContent = edge.field;
                             tag.style.fontWeight = "bold";
@@ -210,6 +242,43 @@ function getHtml(): string {
                     }
                     current.set(node.id, snapshot);
                     leftGap = rightGap;
+                }
+                // Say so if a field loops back around
+                for(const edge of edges){
+                    if (!isLoop(edge) || isNeighbor(edge)) continue;
+                    // Middle of a box, measured from the left of the canvas
+                    const middle = box => box.offsetLeft + box.offsetWidth / 2 - canvas.offsetLeft;
+                    const from = middle(boxes.get(edge.from));
+                    const to = middle(boxes.get(edge.to));
+
+                    // A box with no top and round corners looks like a curve
+                    const curve = document.createElement("div");
+                    curve.style.position = "relative";
+                    curve.style.boxSizing = "border-box";
+                    curve.style.marginTop = "14px";
+                    curve.style.marginLeft = Math.min(from, to) + "px";
+                    curve.style.width = Math.abs(from - to) + "px";
+                    curve.style.height = "24px";
+                    curve.style.border = "2px solid var(--vscode-charts-green)";
+                    curve.style.borderTop = "none";
+                    curve.style.borderRadius = "0 0 16px 16px";
+                    canvas.appendChild(curve);
+
+                    // Arrowhead on the end it points to
+                    const head = document.createElement("div");
+                    head.textContent = "▲";
+                    head.style.position = "absolute";
+                    head.style.top = "-12px";
+                    head.style.color = "var(--vscode-charts-green)";
+                    head.style[to < from ? "left" : "right"] = "-5.5px";
+                    curve.appendChild(head);
+                    const msg = document.createElement("div");
+                    msg.textContent = edge.field + " goes in a circle";
+                    msg.style.marginLeft = curve.style.marginLeft;
+                    msg.style.width = curve.style.width;
+                    msg.style.textAlign = "center";
+                    msg.style.fontSize = "11px";
+                    canvas.appendChild(msg);
                 }
                 
                 // Say so if there were too many nodes to show
