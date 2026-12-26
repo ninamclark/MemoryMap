@@ -212,10 +212,33 @@ function getHtml(): string {
                 if (previousFunction === event.data.graph.functionName) {
                     // Nodes from the last pause that we can't reach anymore
                     const gone = previousNodes.filter(n => !current.has(n.id));
+                    // Row for nodes we lost
+                    const goneRow = document.createElement("div");
+                    goneRow.style.display = "flex";
+                    goneRow.style.gap = "12px";
+                    goneRow.style.marginTop = "16px";
+                    canvas.appendChild(goneRow);
                     for (const n of gone) {
-                        const line = document.createElement("div");
-                        line.textContent = "No longer reachable: " + n.type + " " + JSON.stringify(n.fields);
-                        canvas.appendChild(line);
+                        const box = document.createElement("div");
+                        box.style.border = "1px dashed var(--vscode-charts-red)";
+                        box.style.borderRadius = "4px";
+                        box.style.padding = "8px 12px";
+                        box.style.fontFamily = "var(--vscode-editor-font-family)";
+
+                        // Red label
+                        const label = document.createElement("div");
+                        label.textContent = "no longer reachable";
+                        label.style.color = "var(--vscode-charts-red)";;
+                        box.appendChild(label);
+
+                        // One line per field
+                        for (const [name, value] of Object.entries(n.fields)) {
+                            const field = document.createElement("div");
+                            field.textContent = name + " = " + value;
+                            box.appendChild(field);
+                        }
+
+                        goneRow.appendChild(box);
                     }
                 }
 
