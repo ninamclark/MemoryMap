@@ -3,6 +3,7 @@
   "displayName": "MemoryMap",
   "description": "",
   "version": "0.0.1",
+  "publisher": "ninaclark",
   "engines": {
     "vscode": "^1.150.0"
   },
