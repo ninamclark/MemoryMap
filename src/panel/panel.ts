@@ -13,6 +13,12 @@ export function sendGraph(graph: Graph) {
     currentPanel?.webview.postMessage({ type: "graph", graph });
 }
 
+// Clears the panel's memory when a new debug run starts
+export function resetPanel() {
+    latestGraph = undefined;
+    currentPanel?.webview.postMessage({ type: "reset" });
+}
+
 // Opens the MemoryMap panel beside the code
 export function showPanel() {
     if (currentPanel) {
@@ -59,6 +65,11 @@ function getHtml(): string {
 
         // Runs each time the debugger pauses
         window.addEventListener("message", (event) => {
+            if(event.data.type === "reset"){
+                previous = new Map();
+                previousNodes = [];
+                previousFunction = "";
+            }
             if (event.data.type === "graph") {
                 out.textContent = JSON.stringify(event.data.graph, null, 2);
 

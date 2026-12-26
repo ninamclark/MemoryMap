@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { buildGraph } from "../graph/buildGraph";
-import { getPanel, sendGraph } from "../panel/panel";
+import { getPanel, sendGraph, resetPanel } from "../panel/panel";
 
 //Where MemoryMap writes its logs (Output tab → "MemoryMap" in the dropdown)
 const output = vscode.window.createOutputChannel("MemoryMap");
@@ -33,6 +33,13 @@ const factory = {
   createDebugAdapterTracker(session: vscode.DebugSession) {
     // The tracker listens in on messages between VS Code and the debugger
     return {
+        // Runs for every message VS Code sends to the debugger
+        onWillReceiveMessage(message: any) {
+            // A new run is starting, so forget the old one
+            if (message.command === "launch" || message.command === "restart") {
+                resetPanel();
+            }
+        },
         // Runs for every message the debugger sends (events and responses)
         onDidSendMessage(message: any) {
             if(message.type === "event" && message.event === "stopped"){
