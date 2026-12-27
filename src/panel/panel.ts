@@ -151,7 +151,7 @@ function getHtml(): string {
                     }
                 }
 
-                const isTree = fronts.length > 0
+                const isTree = fronts.length > 0 && queue.length === nodes.length
                 && nodes.every(n => edges.filter(e => e.to === n.id).length <= 1)
                 && nodes.some(n => edges.filter(e => n.id === e.from).length >= 2);
                 
@@ -172,8 +172,12 @@ function getHtml(): string {
                 let leftGap = document.createElement("div");
                 row.append(leftGap);
 
+                // Trees draw level by level, lists draw in list order
+                const drawOrder = isTree ? queue.map(id => nodes.find(n => 
+                n.id === id)) : ordered;
+
                 // Draw each node
-                for (const node of ordered) {
+                for (const node of drawOrder) {
                     // Box with the type and fields
                     const box = document.createElement("div");
                     // Small type label
@@ -201,7 +205,7 @@ function getHtml(): string {
                     }
 
                     for (const edge of edges) {
-                        if (edge.to === node.id && !isNeighbor(edge) && !isLoop(edge)) {
+                        if (edge.to === node.id && (!isNeighbor(edge) || isTree) && !isLoop(edge)) {
                             const tag = document.createElement("div");
                             tag.textContent = edge.field;
                             tag.style.fontWeight = "bold";
@@ -247,7 +251,7 @@ function getHtml(): string {
                                 prev.textContent = edge.field + " = " + "null";
                                 box.appendChild(prev);
                                 continue;
-                            } else if (!isNeighbor(edge)){
+                            } else if (!isNeighbor(edge) || isTree){
                                 continue;
                             }else if (boxes.has(edge.to)) {
                                 arrow.textContent = "← " + edge.field;
@@ -268,6 +272,38 @@ function getHtml(): string {
                     current.set(node.id, snapshot);
                     leftGap = rightGap;
                 }
+
+                // Clear sheet over the page to draw lines on
+                const svgNS = "http://www.w3.org/2000/svg";
+                const svg = document.createElementNS(svgNS, "svg");
+                svg.style.position = "absolute";
+                svg.style.left = "0";
+                svg.style.top = "0";
+                svg.style.overflow = "visible";
+                svg.style.pointerEvents = "none";
+                canvas.appendChild(svg);
+                            
+                function drawLines() {
+                    svg.innerHTML = '';
+                    for(const edge of edges){
+                        if(!isTree || !edge.to){
+                            continue;
+                        }
+                        const parent = boxes.get(edge.from);
+                        const child = boxes.get(edge.to);
+                        const line = document.createElementNS(svgNS, "line");
+                        line.setAttribute("x1", parent.offsetLeft + parent.offsetWidth / 2);
+                        line.setAttribute("x2", child.offsetLeft + child.offsetWidth / 2);
+                        line.setAttribute("y1", parent.offsetTop + parent.offsetHeight);
+                        line.setAttribute("y2", child.offsetTop);
+                        line.style.stroke = "var(--vscode-charts-blue)";
+                        svg.appendChild(line);
+                    }                
+                }
+                drawLines()
+                window.onresize = drawLines;
+                document.querySelector("details").ontoggle = drawLines;
+
                 // Say so if a field loops back around
                 for(const edge of edges){
                     if (!isLoop(edge) || isNeighbor(edge)) continue;
