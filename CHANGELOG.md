@@ -1,9 +1,10 @@
-# Change Log
+# Changelog
 
-All notable changes to the "memorymap" extension will be documented in this file.
+## 0.1.0
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+First release!
 
-## [Unreleased]
-
-- Initial release
+- Draws singly linked, doubly linked and circular lists while you debug
+- Draws trees in levels, with lines from parents to children
+- Highlights nodes that are new or changed since the last step
+- Shows nodes that are no longer reachable, which can be memory leaks

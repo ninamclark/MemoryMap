@@ -8,16 +8,28 @@
   },
   "license": "MIT",
   "icon": "media/icon.png",
-  "keywords": ["c++", "debugger", "visualizer", "linked list", "tree", "pointers", "data structures"],
-  "version": "0.0.1",
+  "keywords": [
+    "c++",
+    "debugger",
+    "visualizer",
+    "linked list",
+    "tree",
+    "pointers",
+    "data structures"
+  ],
+  "version": "0.1.0",
   "publisher": "ninaclark",
   "engines": {
     "vscode": "^1.150.0"
   },
   "categories": [
-    "Debuggers", "Visualization", "Education"
+    "Debuggers",
+    "Visualization",
+    "Education"
   ],
-  "activationEvents": ["onDebug"],
+  "activationEvents": [
+    "onDebug"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
