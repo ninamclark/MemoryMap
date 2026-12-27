@@ -150,6 +150,25 @@ function getHtml(): string {
                         }
                     }
                 }
+
+                const isTree = fronts.length > 0
+                && nodes.every(n => edges.filter(e => e.to === n.id).length <= 1)
+                && nodes.some(n => edges.filter(e => n.id === e.from).length >= 2);
+                
+                // One row per level of the tree
+                const treeRows = [];
+                if (isTree) {
+                    const deepest = Math.max(...depth.values());
+                    for (let i = 0; i <= deepest; i++) {
+                        const level = document.createElement("div");
+                        level.style.display = "flex";
+                        level.style.justifyContent = "center";
+                        level.style.gap = "24px";
+                        level.style.marginTop = "24px";
+                        canvas.appendChild(level);
+                        treeRows.push(level);
+                    }
+                }
                 let leftGap = document.createElement("div");
                 row.append(leftGap);
 
@@ -203,7 +222,13 @@ function getHtml(): string {
                     if (node.status === "invalid") {
                         box.style.borderColor = "var(--vscode-charts-red)";
                     }
-                    row.appendChild(box);
+
+                    // Trees go in rows by level, lists go in one row
+                    if (isTree) {
+                        treeRows[depth.get(node.id)].appendChild(box);
+                    } else {
+                        row.appendChild(box);
+                    }
                     boxes.set(node.id, box);
 
                     let rightGap = document.createElement("div");
