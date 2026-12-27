@@ -11,3 +11,5 @@ samples/leak
 samples/circular
 
 samples/tree
+
+.DS_Store
