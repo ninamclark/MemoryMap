@@ -76,6 +76,9 @@ function getHtml(): string {
                 // Clear the old drawing
                 const canvas = document.getElementById("canvas");
                 canvas.innerHTML = "";
+                // Grow with wide trees so you can scroll to every node
+                canvas.style.width = "max-content";
+                canvas.style.minWidth = "100%";
 
                 // List null pointer variables as text
                 for (const root of event.data.graph.roots) {
@@ -141,7 +144,7 @@ function getHtml(): string {
                 }
                 for(const item of queue){
                     for(const edge of edges){
-                        if(edge.from != item || !edge.to || depth.has(edge.to)){
+                        if(edge.from != item || !nodes.some(n => n.id === edge.to) || depth.has(edge.to)){
                             continue;
                         } else{
                             let parentRow = depth.get(item);
@@ -286,7 +289,7 @@ function getHtml(): string {
                 function drawLines() {
                     svg.innerHTML = '';
                     for(const edge of edges){
-                        if(!isTree || !edge.to){
+                        if(!isTree || !boxes.has(edge.to)){
                             continue;
                         }
                         const parent = boxes.get(edge.from);
@@ -350,7 +353,7 @@ function getHtml(): string {
                     canvas.appendChild(notice);
                 }
                 // Only compare pauses in the same function
-                if (previousFunction === event.data.graph.functionName) {
+                if (previousFunction === event.data.graph.functionName && !event.data.graph.truncated) {
                     // Nodes from the last pause that we can't reach anymore
                     const gone = previousNodes.filter(n => !current.has(n.id));
                     // Row for nodes we lost
