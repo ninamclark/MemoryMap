@@ -7,6 +7,7 @@
     "url": "https://github.com/ninamclark/MemoryMap.git"
   },
   "license": "MIT",
+  "icon": "media/icon.png",
   "keywords": ["c++", "debugger", "visualizer", "linked list", "tree", "pointers", "data structures"],
   "version": "0.0.1",
   "publisher": "ninaclark",
