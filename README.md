@@ -4,7 +4,7 @@
 
 MemoryMap is a VS Code extension that draws your C++ data structures from your program's real memory. Structs become boxes, pointers become arrows, and the picture updates every time you step. There's nothing to add to your code.
 
-<!-- Demo GIF goes here -->
+![A tree being drawn step by step, then a lost node turning red](media/demo.gif)
 
 ## Why I made it
 
