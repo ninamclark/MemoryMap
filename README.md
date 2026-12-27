@@ -1,70 +1,64 @@
-# MemoryMap
+# MemoryMap: C++ Memory Visualizer
 
-🚧 **Work in progress.** Not on the VS Code Marketplace yet, but you can run it from source.
+**See your linked lists and trees while you debug them.**
 
-MemoryMap is a VS Code extension that draws your C++ data structures while you debug. Structs become boxes, pointers become labeled arrows, and the picture updates every time you step.
+MemoryMap is a VS Code extension that draws your C++ data structures from your program's real memory. Structs become boxes, pointers become arrows, and the picture updates every time you step. There's nothing to add to your code.
 
 <!-- Demo GIF goes here -->
 
-## Why
+## Why I made it
 
-Pointer bugs are hard to see. A debugger shows you addresses like `0x1005dde40` and leaves you to draw the boxes and arrows on paper. MemoryMap draws them for you, from your program's real memory, with nothing to add to your code.
+Pointer bugs are hard to see. A debugger gives you addresses like `0x1005dde40` and leaves you to draw the boxes and arrows on paper. I'm a computer science student at the University of Michigan, and I wanted something that would draw them for me. It's made with data structures classes like EECS 280 and 281 in mind.
 
-It's built with University of Michigan EECS 280 and 281 students in mind.
+## What it draws
 
-## Features
+- **Linked lists:** singly linked, doubly linked and circular
+- **Trees:** parents on top, children below, with left and right labeled
+- **Your variables:** green tags show which pointers point to each node
+- **Changes:** nodes that are new or different since your last step turn orange
+- **Lost nodes:** when nothing points to a node anymore, it shows up in red as "no longer reachable." If you didn't delete it, that's a memory leak!
+- **Unreadable memory:** outlined in red
 
-- **Singly and doubly linked lists**, drawn in order with `next` and `prev` stacked between nodes
-- **Variable tags** that show which of your pointers point to each node
-- **Change highlighting:** nodes that are new or changed since the last step turn orange
-- **Null pointers** shown inside the node
-- **Unreadable memory** outlined in red
-- **Theme colors** that match your VS Code theme
+The colors match your VS Code theme.
 
-## Try it
+## Get started
 
-You'll need a Mac, [Node.js](https://nodejs.org), an up-to-date VS Code (1.150 or newer), and two VS Code extensions: [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) and [esbuild Problem Matchers](https://marketplace.visualstudio.com/items?itemName=connor4312.esbuild-problem-matchers).
+You'll need the [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) extension to debug C++.
 
-1. Get the code and build a sample program:
-   ```
-   git clone https://github.com/ninamclark/MemoryMap.git
-   cd MemoryMap
-   npm install
-   clang++ -std=c++17 -g samples/doubly_linked.cpp -o samples/doubly_linked
-   ```
-2. Open the `MemoryMap` folder in VS Code and choose **Run → Start Debugging**. A second VS Code window opens with the extension loaded.
-3. In that second window, open the `samples` folder and set a breakpoint in `doubly_linked.cpp`.
-4. Open the Command Palette and run **MemoryMap: Show Panel**.
-5. Start debugging, then step through the program and watch the list change.
+1. Install MemoryMap from the Extensions tab in VS Code.
+2. Compile your program with debug info, using the `-g` flag: `clang++ -std=c++17 -g main.cpp -o main`
+3. Set a breakpoint and start debugging with CodeLLDB.
+4. Open the Command Palette (`Cmd+Shift+P`) and run **MemoryMap: Show Panel**.
+5. Step through your code and watch the picture change.
 
-To try another sample, build it the same way and change `program` in `samples/.vscode/launch.json`.
+Don't have a program handy? Try one from the [samples folder](https://github.com/ninamclark/MemoryMap/tree/main/samples).
 
 ## How it works
 
-1. **Listen.** A debug adapter tracker notices each time the debugger pauses.
-2. **Read.** MemoryMap asks the debugger for the current function's local variables.
-3. **Build.** `buildGraph` follows the pointers with a breadth-first search. Nodes are keyed by memory address, so each one is only visited once, even in a circular list.
-4. **Draw.** The graph is sent to a webview panel, which lays it out and compares it with the last pause to find what changed.
-
-| Path | What it does |
-| --- | --- |
-| `src/debug/tracker.ts` | Watches the debugger and reads variables |
-| `src/graph/` | Turns variables into a graph of nodes and pointers |
-| `src/panel/panel.ts` | Draws the graph |
-| `samples/` | Small C++ programs to try it on |
+1. **Listen:** MemoryMap notices each time the debugger pauses.
+2. **Read:** it asks the debugger for the current function's local variables.
+3. **Build:** it follows the pointers with a breadth-first search. Nodes are tracked by memory address, so each one is only visited once, even in a circular list.
+4. **Draw:** it lays the nodes out in a panel and compares them with the last pause to find what changed.
 
 Built with TypeScript, the VS Code Extension API and the Debug Adapter Protocol.
 
-## Current limits
+## Good to know
 
-- Only tested with CodeLLDB on macOS
-- Everything is drawn in one row, so trees and other branching structures aren't laid out properly yet
-- Standard library containers like `std::vector` and `std::list` aren't drawn
-- Stops at 200 nodes and tells you when it does
+- Only tested with CodeLLDB on macOS so far
+- Standard library containers like `std::vector` and `std::list` aren't drawn yet
+- Trees whose nodes also point back to their parent are drawn in one row
+- It draws up to 200 nodes and tells you if there are more
 
 ## Coming next
 
-- Testing on real course projects
-- VS Code Marketplace release
-- Proper layouts for trees and cycles
-- Warnings for nodes that become unreachable
+- `std::vector` and `std::list`
+- Windows and Linux testing
+- Animations between steps
+
+## Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/ninamclark/MemoryMap/issues). I'd love to hear what you're using it for!
+
+## License
+
+[MIT](https://github.com/ninamclark/MemoryMap/blob/main/LICENSE)
