@@ -2,7 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { showPanel } from "./panel/panel";
-import {registerTracker} from "./debug/tracker"
+import {registerTracker} from "./debug/tracker";
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed

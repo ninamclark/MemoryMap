@@ -55,5 +55,5 @@ const factory = {
 // Registers the tracker for every debugger ("*"). Pushing it into
 // context.subscriptions means VS Code cleans it up when the extension stops.
 export function registerTracker(context: vscode.ExtensionContext) {
-  context.subscriptions.push(vscode.debug.registerDebugAdapterTrackerFactory("*", factory))
+  context.subscriptions.push(vscode.debug.registerDebugAdapterTrackerFactory("*", factory));
 } 

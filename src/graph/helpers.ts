@@ -2,7 +2,7 @@ import type { Variable } from "./types";
 
 // True if v is a pointer to follow, ignoring chars
 export function isPointer(v: Variable): boolean {
-    const type = v.type.trim()
+    const type = v.type.trim();
     if(type.includes("char ") || type.includes("char*") || type.includes("string")){
         return false;
     }
@@ -35,7 +35,7 @@ export function pointeeType(type: string): string {
 // One standard form per address, so 0x00001000 and 0x1000 match.
 export function normalizeAddress(addr: string): string {
    let address = addr.toLowerCase();
-   address = address.replace(/^0x0+/, "0x")
+   address = address.replace(/^0x0+/, "0x");
    if(address === "0x"){
     return "0x0";
    } else{
